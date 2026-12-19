@@ -225,6 +225,31 @@ export class ChatPage {
     await expect(download).toHaveAttribute("download", fileName);
   }
 
+  /** A file card in an AI message, by the name that it shows. */
+  libraryFileCard(name: string, index = 0): Locator {
+    return this.aiMessage(index).getByRole("button", {
+      name: `Preview ${name}`,
+    });
+  }
+
+  /**
+   * Checks a Library file's card: its current name, its folder and its link
+   * to the file page.
+   */
+  async expectLibraryFileCard(
+    name: string,
+    location: string,
+    fileId: string,
+    index = 0
+  ): Promise<void> {
+    const card = this.libraryFileCard(name, index);
+    await expect(card).toBeVisible();
+    await expect(card).toContainText(`${location} · `);
+    await expect(
+      card.getByRole("link", { name: "Open in Library" })
+    ).toHaveAttribute("href", `/app/library/files/${fileId}`);
+  }
+
   /** A published file's preview in the Files panel, by its title or name. */
   publishedFilePreview(title: string): Locator {
     return this.publishedFilesPanel.getByRole("region", {
